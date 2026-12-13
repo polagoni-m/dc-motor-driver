@@ -68,8 +68,8 @@ The KiCad project is in [`hardware/`](hardware/): schematic (`dc-motor-driver.ki
 | ![top](hardware/docs/render-top.png) | ![bottom](hardware/docs/render-bottom.png) |
 
 - **Stackup and rules:** 40 × 30 mm, 2 layers, 1.6 mm FR-4, 1 oz (35 µm) copper. JLCPCB standard rules: 0.127 mm minimum trace and space, 0.3 mm minimum drill, 0.3 mm copper-to-edge. Net classes: Default 0.25 mm / 0.15 mm clearance; Power (VIN, VM, OUT1, OUT2, GND) 1.5 mm / 0.2 mm. A custom rule keeps OUT1/OUT2 at 1.0 mm or wider everywhere.
-- **Trace width for 2 A:** power traces are 1.5 mm. By IPC-2221 (outer layer, 1 oz) 1.5 mm carries about 3.2 A for a 10 °C rise, and its resistance is about 0.33 mΩ/mm, so the ~25 mm path J1 → R1 → U1 drops roughly 15 mV at 2 A. The traces neck to 1.0 mm (about 2.4 A for 10 °C) only for the last ~2 mm into the DRV8871 pins, because those pads are 0.5 mm wide on a 1.27 mm pitch.
-- **High-current loop:** J1 → D1 (TVS at the connector) → R1 → U1 VM → OUT1/OUT2 → J2 is one short run along the bottom half of the board. C2 sits 1.7 mm from VM (pin 5) with its ground end tied straight into the PowerPAD; C1 is about 6 mm away. Return current goes PGND/PowerPAD → thermal vias → bottom GND pour → J1-2, with a 1.5 mm top-side ground trace J1-2 → D1 → C1− in parallel.
+- **Trace width for 2 A:** power traces are 1.5 mm. By IPC-2221 (outer layer, 1 oz) 1.5 mm carries about 3.2 A for a 10 °C rise, and its resistance is about 0.33 mΩ/mm, so the ~15 mm of trace between J1, R1 and U1 drops roughly 10 mV at 2 A. The VM, OUT1 and OUT2 traces neck to 1.0 mm (about 2.4 A for 10 °C) only for the last 2–4 mm into the DRV8871 pins, because those pads are 0.5 mm wide on a 1.27 mm pitch.
+- **High-current loop:** J1 → D1 (TVS at the connector) → R1 → U1 VM → OUT1/OUT2 → J2 is one short run along the bottom half of the board. C2 sits 1.7 mm from VM (pin 5) with its ground end tied straight into the PowerPAD; C1 is about 10 mm of 1.5 mm trace away. Return current goes PGND/PowerPAD → thermal vias → bottom GND pour → J1-2, with a 1.5 mm top-side ground trace J1-2 → D1 → C1− in parallel.
 - **Thermal vias:** the PowerPAD connects solidly (no thermal relief) to the top GND pour and through 8 vias (6 × 0.33 mm in the footprint plus 2 × 0.3 mm at the pad ends) to an almost solid GND pour on the bottom layer. The only bottom-layer track is ISENSE, routed away from the pad.
 - **Thermal margin:** at 2 A the bridge dissipates about 2.3 W (more when hot, since R_DS(on) rises). TI quotes about 40 °C/W junction-to-ambient on a 4-layer JEDEC board; a 40 × 30 mm 2-layer board will be worse, so 2 A continuous is the tightest point of rev A. The DRV8871's thermal shutdown protects it, but bench tests should log case temperature, and a heatsink, airflow or a larger copper area may be needed for long runs at 2 A.
 - **Kelvin shunt:** U2's IN+ and IN− are separate 0.25 mm traces taken from the inner edges of R1's pads and routed side by side to U2, on the side away from OUT1/OUT2. The 1.5 mm power traces enter and leave R1's pads from the outer side, so the amplifier sees the shunt voltage and not the drop in the power copper.
@@ -79,8 +79,8 @@ The KiCad project is in [`hardware/`](hardware/): schematic (`dc-motor-driver.ki
 - **Additions that do not change the circuit:** three M2 mounting holes, silkscreen labels for the connectors, and PWR_FLAGs on VM, GND and +3V3 (these rails come from J1 through R1 or from the MCU board, which ERC cannot see as sources).
 
 ## Checklist before fabrication
-- [ ] Confirm pinouts against the datasheets (DRV8871 HSOP-8; INA180 SOT-23-5 "A" pinout).
-- [ ] Confirm the I_TRIP formula and on-resistance in the DRV8871 datasheet.
+- [x] Confirm pinouts against the datasheets (DRV8871 DDA, SLVSCY9B: 1 GND, 2 IN2, 3 IN1, 4 ILIM, 5 VM, 6 OUT1, 7 PGND, 8 OUT2, PAD; INA180 SOT-23-5 pinout A, SBOS741H: 1 OUT, 2 GND, 3 IN+, 4 IN−, 5 VS).
+- [x] Confirm the I_TRIP formula and on-resistance in the DRV8871 datasheet (V_ILIM = 64 kV typ, 59–69 kV, so I_TRIP ≈ 1.96–2.29 A with 30.1 kΩ; R_DS(on) HS + LS = 307 + 258 mΩ typ at 25 °C; R_θJA 41.1 °C/W).
 - [x] Run ERC and DRC in KiCad (reports in `hardware/docs/`).
 - [ ] Measure the DRV8871 case temperature at 1, 1.5 and 2 A (see the thermal margin note in Layout).
 
