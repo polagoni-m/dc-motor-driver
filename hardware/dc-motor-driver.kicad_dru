@@ -1,0 +1,11 @@
+(version 1)
+
+# Motor outputs carry the full 2 A motor current and have no thin sense taps,
+# so enforce >= 1.0 mm everywhere on them (1.0 mm is the neck at the DRV8871 pins).
+(rule "Motor outputs >= 1.0 mm"
+  (condition "A.NetName == '/OUT1' || A.NetName == '/OUT2'")
+  (constraint track_width (min 1.0mm)))
+
+# JLCPCB: keep 0.3 mm drills as the floor for every plated hole.
+(rule "JLCPCB minimum drill"
+  (constraint hole_size (min 0.3mm)))
