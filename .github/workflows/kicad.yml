@@ -1,0 +1,51 @@
+name: KiCad checks
+
+on:
+  push:
+    paths: ["hardware/**", ".github/workflows/kicad.yml"]
+  pull_request:
+    paths: ["hardware/**", ".github/workflows/kicad.yml"]
+  workflow_dispatch:
+
+jobs:
+  erc-drc:
+    runs-on: ubuntu-latest
+    container:
+      # Same KiCad release the project files were generated with (10.0.8).
+      image: kicad/kicad:10.0.8
+      options: --user root
+    defaults:
+      run:
+        working-directory: hardware
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: ERC (fails on any error)
+        run: |
+          kicad-cli sch erc --severity-error --exit-code-violations \
+            -o erc-ci.rpt dc-motor-driver.kicad_sch || { cat erc-ci.rpt; exit 1; }
+          cat erc-ci.rpt
+
+      - name: DRC with schematic parity (fails on any error or unrouted net)
+        run: |
+          kicad-cli pcb drc --schematic-parity --severity-error --exit-code-violations \
+            -o drc-ci.rpt dc-motor-driver.kicad_pcb || { cat drc-ci.rpt; exit 1; }
+          cat drc-ci.rpt
+
+      - name: Export Gerbers and drill files
+        run: |
+          mkdir -p gerbers
+          kicad-cli pcb export gerbers --subtract-soldermask --use-drill-file-origin \
+            --layers F.Cu,B.Cu,F.Paste,B.Paste,F.Silkscreen,B.Silkscreen,F.Mask,B.Mask,Edge.Cuts \
+            -o gerbers/ dc-motor-driver.kicad_pcb
+          kicad-cli pcb export drill --format excellon --excellon-units mm \
+            --drill-origin plot --excellon-separate-th -o gerbers/ dc-motor-driver.kicad_pcb
+          ls -l gerbers
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kicad-ci-outputs
+          path: |
+            hardware/erc-ci.rpt
+            hardware/drc-ci.rpt
+            hardware/gerbers/
