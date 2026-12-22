@@ -1,5 +1,9 @@
 # 12 V Brushed-DC Motor Driver with Current Sensing
 
+![Rev A PCB layout drawn step by step from the KiCad file](docs/media/demo.gif)
+
+*Rev A 2-layer board layout (12 V DRV8871 driver with INA180 current sense) drawn step by step from the committed `hardware/dc-motor-driver.kicad_pcb`: outline, footprints, routed tracks, vias, ground pours; design files only, not fabricated*
+
 A small driver board for closed-loop DC motor control. A microcontroller sends two PWM signals and reads back the bridge supply current on an ADC pin, which feeds current limiting and a model-based motor-current estimate. Firmware: [motor-controller-firmware](https://github.com/polagoni-m/motor-controller-firmware). It extends the closed-loop DC motor work from my DRDL internship (state feedback and pole placement) to a board-level design.
 
 **Status (Dec 2026):** Schematic, PCB layout (2-layer) and fabrication outputs done, ERC/DRC clean. Not yet fabricated, assembled or bench-tested.
