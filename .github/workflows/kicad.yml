@@ -9,9 +9,9 @@ on:
 
 jobs:
   erc-drc:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     container:
-      # Same KiCad release the project files were generated with (10.0.8).
+      # Same KiCad release the project files were created in (10.0.8).
       image: kicad/kicad:10.0.8
       options: --user root
     defaults:
