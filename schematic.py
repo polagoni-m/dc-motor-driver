@@ -23,7 +23,9 @@ with schemdraw.Drawing(file=None, show=False) as d:
     # ================= A. Power input, shunt, protection, bulk/bypass =================
     d += elm.Label().at((0, 10.2)).label("A. POWER INPUT 12 V", loc="right")
     d += elm.Dot(open=True).at((0, 9)).label("J1-1  +12 V", "left")
-    d += elm.Line().right(1.5)
+    d += elm.Line().right(2.4)
+    d += (n_led := elm.Dot())
+    d += elm.Line().right(3.6)
     d += (n_vin := elm.Dot().label("VIN", "top"))
     d += elm.Resistor().right(3).label("R1  50 mΩ 1% 1 W (2512)\ncurrent shunt", "top")
     d += (n_vm := elm.Dot().label("VM", "top"))
@@ -31,8 +33,6 @@ with schemdraw.Drawing(file=None, show=False) as d:
     d += (n_c1 := elm.Dot())
     d += elm.Line().right(2.0)
     d += (n_c2 := elm.Dot())
-    d += elm.Line().right(2.0)
-    d += (n_led := elm.Dot())
 
     d += elm.Diode().at(n_vin.center).down(2.2).reverse().label("D1\nSMBJ15A\nTVS", "top")
     d += elm.Ground()
@@ -80,7 +80,7 @@ with schemdraw.Drawing(file=None, show=False) as d:
                       elm.IcPin(name="PGND", side="B", pin="7+PAD", slot="2/2"),
                       elm.IcPin(name="OUT1", side="R", pin="6"),
                       elm.IcPin(name="OUT2", side="R", pin="8")],
-                w=3.4, pinspacing=1.3, edgepadH=0.5, lblsize=10)
+                w=3.4, pinspacing=1.3, edgepadH=1.1, lblsize=10)
     d += u1.at((20.5, -2.0)).anchor("center").label("U1  DRV8871 (HSOP-8 + thermal pad)", "bottom", ofst=1.7)
     net(d, u1.IN1, "left", "IN1 (PWM) ← J3-2", length=2.6)
     net(d, u1.IN2, "left", "IN2 (PWM) ← J3-3", length=2.6)
